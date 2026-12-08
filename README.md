@@ -35,7 +35,7 @@ Egy Python és PostgreSQL alapú, Docker-támogatással ellátott szálláshely-
 
 ### 2. Repozitórium klónozása
 ```bash
-git clone <https://github.com/dorareiner/szallashely-kezelo.git>
+git clone https://github.com/dorareiner/szallashely-kezelo.git
 cd szallashely-kezelo
 ```
 
