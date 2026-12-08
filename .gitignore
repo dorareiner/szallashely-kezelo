@@ -3,5 +3,5 @@ __pycache__/
 .idea/
 db_data/
 pgadmin_data/
-app.log
+Szallashely_kezelo/app.log
 .env
