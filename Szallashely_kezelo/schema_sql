@@ -1,0 +1,70 @@
+DROP TABLE IF EXISTS foglalas;
+DROP TABLE IF EXISTS idoszakos_ajanlat;
+DROP TABLE IF EXISTS felhasznalo;
+DROP TABLE IF EXISTS szallashely;
+
+
+CREATE TABLE szallashely (
+    azonosito     CHAR(8)      PRIMARY KEY,
+    tipus         VARCHAR(10)  NOT NULL
+                  CHECK (tipus IN ('Szalloda', 'Panzio', 'Camping')),
+    fajta         VARCHAR(10)  NOT NULL
+                  CHECK (fajta IN ('üzleti', 'sport', 'gyógy', 'egyéb')),
+
+
+    iranyitoszam  INTEGER      NOT NULL
+                  CHECK (iranyitoszam BETWEEN 1000 AND 9999),
+    varos         VARCHAR(100) NOT NULL CHECK (TRIM(varos) <> ''),
+    utca          VARCHAR(100) NOT NULL CHECK (TRIM(utca) <> ''),
+    hazszam       VARCHAR(20)  NOT NULL CHECK (TRIM(hazszam) <> ''),
+
+
+    alap_ar       NUMERIC(10,2) CHECK (alap_ar > 0),
+    csillagok     INTEGER       CHECK (csillagok BETWEEN 1 AND 5),
+
+    wellness      BOOLEAN,
+    reggeli       BOOLEAN,
+    vizparti      BOOLEAN,
+
+
+    CONSTRAINT tipus_mezok CHECK (
+        (tipus = 'Szalloda' AND alap_ar IS NOT NULL AND csillagok IS NOT NULL
+            AND wellness IS NOT NULL AND reggeli IS NULL AND vizparti IS NULL)
+     OR (tipus = 'Panzio'   AND alap_ar IS NOT NULL AND csillagok IS NOT NULL
+            AND reggeli IS NOT NULL AND wellness IS NULL AND vizparti IS NULL)
+     OR (tipus = 'Camping'  AND vizparti IS NOT NULL
+            AND alap_ar IS NULL AND csillagok IS NULL
+            AND wellness IS NULL AND reggeli IS NULL)
+    )
+);
+
+
+CREATE TABLE foglalas (
+    id                    SERIAL       PRIMARY KEY,
+    szallashely_azonosito CHAR(8)      NOT NULL
+                          REFERENCES szallashely(azonosito) ON DELETE CASCADE,
+    nev                   VARCHAR(100) NOT NULL,
+    telefonszam           VARCHAR(30)  NOT NULL,
+    email                 VARCHAR(100) NOT NULL,
+    kezdete               DATE         NOT NULL,
+    vege                  DATE         NOT NULL,
+    CHECK (vege > kezdete)
+);
+
+
+
+CREATE TABLE idoszakos_ajanlat (
+    id                    SERIAL        PRIMARY KEY,
+    kedvezmeny_szazalek   NUMERIC(5,2)  NOT NULL
+                          CHECK (kedvezmeny_szazalek > 0 AND kedvezmeny_szazalek <= 100),
+    kezdete               DATE          NOT NULL,
+    vege                  DATE          NOT NULL,
+    CHECK (vege >= kezdete)
+);
+
+CREATE TABLE felhasznalo (
+    felhasznalonev  VARCHAR(50)  PRIMARY KEY,
+    jelszo_hash     TEXT         NOT NULL,
+    jogosultsag     VARCHAR(12)  NOT NULL
+                    CHECK (jogosultsag IN ('admin', 'felhasznalo'))
+);
